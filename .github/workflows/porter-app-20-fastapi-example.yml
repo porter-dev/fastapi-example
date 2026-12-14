@@ -1,0 +1,29 @@
+"on":
+    push:
+        branches:
+            - main
+name: Deploy to fastapi-example
+jobs:
+    porter-deploy:
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            id-token: write
+        steps:
+            - name: Checkout code
+              uses: actions/checkout@v4
+            - name: Set Github tag
+              id: vars
+              run: echo "sha_short=$(git rev-parse --short HEAD)" >> $GITHUB_OUTPUT
+            - name: Setup porter
+              uses: porter-dev/setup-porter@v0.2.0
+            - name: Deploy stack
+              timeout-minutes: 30
+              run: porter apply
+              env:
+                PORTER_APPLICATION_ID: 20aba5ac-33da-4f08-b082-5c364b1bd75e
+                PORTER_CLUSTER: "20"
+                PORTER_DEPLOYMENT_TARGET_ID: 13dd125f-3143-4d41-8be1-d3b5cdd54c44
+                PORTER_HOST: https://dashboard.staging-porter.run
+                PORTER_PROJECT: "14"
+                PORTER_TAG: ${{ steps.vars.outputs.sha_short }}
